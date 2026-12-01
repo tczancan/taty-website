@@ -27,10 +27,10 @@ button{font:inherit;cursor:pointer}
  img[style*="height: 420px"],img[style*="height: 440px"]{height:260px!important}
  header.top nav.menu{order:3;width:100%;gap:14px!important;font-size:14px}
  [style*="flex: 1 1 560px"],[style*="flex: 1 1 520px"],[style*="flex: 1 1 480px"],[style*="flex: 1 1 440px"],[style*="flex: 1 1 420px"],[style*="flex: 1 1 380px"]{flex-basis:100%!important}
-}</style>
+}.wa-float{position:fixed;right:20px;bottom:20px;z-index:50;display:inline-flex;align-items:center;gap:10px;background:#5A4F49;color:#FFFDF9;text-decoration:none;border-radius:999px;padding:14px 22px;font-size:15px;box-shadow:0 6px 24px rgba(90,79,73,.25)}.wa-float:hover{background:#463d38}@media (max-width:760px){.wa-float{padding:14px}.wa-float span{display:none}}.form-error{background:#F7F1E9;border:1px solid #D9C8B1;border-radius:12px;padding:12px 16px;font-size:14px;color:#5A4F49;margin:0}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JS9N5TETF3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JS9N5TETF3');</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Taty Premium Services", "url": "https://taty.com.au/", "email": "tatiana@taty.com.au", "image": "https://taty.com.au/assets/og.jpg", "foundingDate": "2010", "areaServed": ["Hills District", "Parramatta", "Sydney"], "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "4"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Taty Premium Services", "url": "https://taty.com.au/", "email": "tatiana@taty.com.au", "image": "https://taty.com.au/assets/og.jpg", "foundingDate": "2010", "sameAs": ["https://www.instagram.com/tatycleaning/"], "areaServed": ["Hills District", "Parramatta", "Sydney"], "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "4"}}</script>
 </head>
 <body>
 <header class="top" style="border-bottom: 1px solid #E6DDD1; background: #FFFDF9">
@@ -49,17 +49,19 @@ button{font:inherit;cursor:pointer}
 <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#6B605A">Your message<textarea name="message" rows="5" required placeholder="A few rooms, how often, and any timing that matters to you."></textarea></label>
 <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
 <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #6B605A"><input type="checkbox" name="news" value="yes" style="width:18px;height:18px;margin-top:2px;flex-shrink:0">Send me occasional news from Taty. You can unsubscribe at any time.</label>
+<p class="form-error" id="form-error" hidden>Please add your name, a valid email and a short message, then send again.</p>
 <div><button type="submit" style="background: #5A4F49; color: #FFFDF9; border: 0; border-radius: 999px; padding: 16px 32px; font-size: 16px">Send message</button></div>
 <p style="margin:0;font-size:12px;color:#6B605A">We use your details only to reply to your enquiry.</p>
 </form>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px">
 <div style="background: #F7F1E9; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><h3 class="s" style="margin: 0; font-size: 24px; font-weight: 500">What happens next</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #6B605A">We reply by email with a few questions, then book a free walkthrough for workplaces, or a first visit for homes.</p></div>
-<div style="border: 1px solid #E6DDD1; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 8px"><h3 class="s" style="margin: 0; font-size: 24px; font-weight: 500">Prefer email?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #6B605A">tatiana@taty.com.au</p></div>
+<div style="border: 1px solid #E6DDD1; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 8px"><h3 class="s" style="margin: 0; font-size: 24px; font-weight: 500">Prefer email?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #6B605A">tatiana@taty.com.au</p><p style="margin: 0; font-size: 16px; line-height: 1.6">Or follow us on <a href="https://www.instagram.com/tatycleaning/" target="_blank" rel="noopener">Instagram @tatycleaning</a></p></div>
 <img src="/assets/photo-home-hero.jpg" alt="A freshly cleaned living room" style="display: block; width: 100%; height: 220px; object-fit: cover; border-radius: 16px">
 </div></div></section>
 <footer style="background: #FFFDF9; color: #5A4F49; border-top: 1px solid #E6DDD1"><div style="max-width: 1160px; margin: 0 auto; padding: 40px 24px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center">
 <img src="/assets/logo.png" alt="taty premium services" style="width: 110px; height: 70px; object-fit: contain">
-<p style="margin: 0; font-size: 14px; line-height: 1.7; color: #6B605A">tatiana@taty.com.au<br>Hills District, Parramatta and surrounds · ABN 51 616 723 481</p>
-</div></footer><script>const p=new URLSearchParams(location.search).get('service');if(p){const r=document.querySelector('input[name=service][value="'+p+'"]');if(r)r.checked=true;}</script>
+<p style="margin: 0; font-size: 14px; line-height: 1.7; color: #6B605A">tatiana@taty.com.au · <a href="https://www.instagram.com/tatycleaning/" target="_blank" rel="noopener">Instagram @tatycleaning</a><br>Hills District, Parramatta and surrounds · ABN 51 616 723 481</p>
+</div></footer><script>const p=new URLSearchParams(location.search).get('service');if(p){const r=document.querySelector('input[name=service][value="'+p+'"]');if(r)r.checked=true;}if(new URLSearchParams(location.search).get('error')){const e=document.getElementById('form-error');if(e)e.hidden=false;}</script>
+
 </body>
 </html>
