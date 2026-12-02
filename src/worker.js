@@ -1,3 +1,4 @@
+import { EmailMessage } from 'cloudflare:email';
 // Taty Premium Services website: static pages plus the contact form.
 const LIVE_HOSTS = ['taty.com.au', 'www.taty.com.au'];
 const SERVICES = ['homes', 'offices', 'medical', 'schools', 'other'];
@@ -66,10 +67,85 @@ async function emailsForContact(env, m) {
   await sendSafe(env, { from: FROM, to: alertTo(env), replyTo: { email: m.email, name: m.name }, subject: `New enquiry: ${service} – ${m.name}`,
     html: shell('New website enquiry', '<p style="margin:0 0 16px;font-size:15px">Reply to this email to answer them directly.</p>' + rows(pairs)), text: 'New website enquiry. Reply to this email to answer them directly.\n\n' + text });
   const first = m.name.split(' ')[0];
-  const ackText = `Hi ${first},\n\nThank you for contacting Taty Premium Services. We have received your message about ${service.toLowerCase()} and will reply by email within one business day.\n\nKind regards,\nTatiana Cardoso\nFounder, Taty Premium Services\ntaty.com.au`;
-  await sendSafe(env, { from: FROM, to: { email: m.email, name: m.name }, replyTo: FROM, subject: 'Thanks for contacting Taty',
-    html: shell(`Thank you, ${first}.`, `<p style="margin:0 0 14px;font-size:16px;line-height:1.6">We have received your message about ${esc(service.toLowerCase())} and will reply by email within one business day.</p><p style="margin:0 0 14px;font-size:16px;line-height:1.6">If anything is urgent, simply reply to this email.</p><p style="margin:24px 0 0;font-size:16px;line-height:1.6">Kind regards,<br>Tatiana Cardoso<br><span style="color:#6B605A">Founder, Taty Premium Services</span></p>`), text: ackText });
+  const R = REPLIES[m.service] || REPLIES.other;
+  const paras = [`Thank you for getting in touch about ${R.topic}.`, ...R.body, 'If anything is urgent, simply reply to this email.'];
+  const ackText = `Hi ${first},\n\n${paras.join('\n\n')}\n\nKind regards,\nTatiana Cardoso\nFounder, Taty Premium Services\ntaty.com.au`;
+  const ackHtml = paras.map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6">${esc(p)}</p>`).join('') +
+    `<p style="margin:24px 0 0;font-size:16px;line-height:1.6">Kind regards,<br>Tatiana Cardoso<br><span style="color:#6B605A">Founder, Taty Premium Services</span></p>`;
+  await sendSafe(env, { from: FROM, to: { email: m.email, name: m.name }, replyTo: FROM, subject: R.subject, html: shell(`Hi ${first},`, ackHtml), text: ackText });
+  await sendReminder(env, m, service);
 }
+
+// Tailored first replies, sent instantly. Facts only; no prices or dates.
+const REPLIES = {
+  homes: { topic: 'home cleaning', subject: 'Your home cleaning enquiry – Taty Premium Services', body: [
+    'Our home cleaning is priced by the hour, with the same trusted cleaners each visit and a checklist that never skips the small things.',
+    'So we can prepare your quote, could you reply with your suburb, the size of your home (bedrooms and bathrooms) and how often you would like us: weekly, fortnightly or a one-off clean?',
+    'For the highest level of hygiene, we can also supply your own mops, cloths and Miele vacuum, kept only at your home and supplied at cost.',
+    'We will be in touch within one business day to arrange a time to visit and agree your checklist.'] },
+  medical: { topic: 'cleaning for your practice', subject: 'Your practice cleaning enquiry – Taty Premium Services', body: [
+    'We clean medical practices in the evening, after your last patient leaves, following a documented infection-control process. After every clean you receive a time-stamped report with photos and a signed checklist, ready for your accreditation file.',
+    'The next step is a free walkthrough of your practice. Afterwards we write your cleaning schedule and give you a fixed monthly price for the agreed scope.',
+    'Could you reply with your practice suburb, roughly how many consulting and treatment rooms you have, and a couple of times that suit for a short walkthrough?',
+    'We will be in touch within one business day.'] },
+  schools: { topic: 'cleaning for your school or centre', subject: 'Your school and childcare cleaning enquiry – Taty Premium Services', body: [
+    'We clean schools, preschools and childcare centres after hours, when children and staff have gone home. Every cleaner on site holds a Working With Children Check, and every visit is recorded, with reports available on request.',
+    'The next step is a free walkthrough, after which we give you a fixed monthly price for an agreed scope.',
+    'Could you reply with your suburb, roughly how many rooms you have, and a couple of times that suit for a short walkthrough?',
+    'We will be in touch within one business day.'] },
+  offices: { topic: 'office cleaning', subject: 'Your office cleaning enquiry – Taty Premium Services', body: [
+    'We clean offices after hours with the same vetted team each visit, at a fixed monthly price for an agreed scope. Every visit is recorded, with reports available on request.',
+    'Could you reply with your suburb, the approximate size of your office (floor area or number of desks and rooms) and a couple of times that suit for a free walkthrough?',
+    'We will be in touch within one business day.'] },
+  other: { topic: 'Taty Premium Services', subject: 'Thanks for contacting Taty Premium Services', body: [
+    'We have received your message and Tatiana will reply personally within one business day.'] },
+};
+
+// ---------- Calendar reminder for Tatiana ----------
+const REMIND_TO = 'tatiana@taty.com.au';
+function sydneyParts(d) {
+  const f = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false, weekday: 'short' });
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, wd: p.weekday };
+}
+function followUpDate(now) {
+  const p = sydneyParts(now);
+  let day = new Date(Date.UTC(p.y, p.m - 1, p.d));
+  const weekend = (dt) => [0, 6].includes(dt.getUTCDay());
+  if (weekend(day) || p.h >= 8) day = new Date(day.getTime() + 86400000);
+  while (weekend(day)) day = new Date(day.getTime() + 86400000);
+  return day.toISOString().slice(0, 10).replace(/-/g, '');
+}
+const icsText = (t) => String(t ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function fold(line) {
+  const out = []; let cur = '';
+  for (const ch of line) { if (new TextEncoder().encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; }
+  out.push(cur); return out.join('\r\n');
+}
+async function sendReminder(env, m, service) {
+  if (!env.EMAIL) return;
+  try {
+    const date = followUpDate(new Date());
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const uid = `${crypto.randomUUID()}@taty.com.au`;
+    const title = `Follow up: ${m.name} – ${service}`;
+    const desc = `Website enquiry received ${m.received}.\nAn automatic reply has already been sent.\n\nName: ${m.name}\nEmail: ${m.email}\nSuburb: ${m.suburb}${m.organisation ? `\nOrganisation: ${m.organisation}` : ''}\n\nMessage:\n${m.message}`;
+    const ics = ['BEGIN:VCALENDAR', 'PRODID:-//Taty Premium Services//Website//EN', 'VERSION:2.0', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
+      'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Australia/Sydney:${date}T090000`, `DTEND;TZID=Australia/Sydney:${date}T091500`,
+      fold(`SUMMARY:${icsText(title)}`), fold(`DESCRIPTION:${icsText(desc)}`),
+      'ORGANIZER;CN=Taty website:mailto:website@taty.com.au', `ATTENDEE;CN=Tatiana Cardoso;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=FALSE:mailto:${REMIND_TO}`,
+      'STATUS:CONFIRMED', 'SEQUENCE:0', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Follow up website enquiry', 'TRIGGER:-PT15M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const b = 'taty-' + crypto.randomUUID();
+    const subj = title.replace(/[^\x20-\x7E]/g, '-');
+    const mime = [`From: Taty website <tatiana@taty.com.au>`, `To: ${REMIND_TO}`, `Subject: ${subj}`, `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${crypto.randomUUID()}@taty.com.au>`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${b}"`, '',
+      `--${b}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: 8bit', '', desc, '',
+      `--${b}`, 'Content-Type: text/calendar; charset=UTF-8; method=REQUEST', 'Content-Transfer-Encoding: 8bit', '', ics, '', `--${b}--`, ''].join('\r\n');
+    await env.EMAIL.send(new EmailMessage('tatiana@taty.com.au', REMIND_TO, mime));
+  } catch (e) { console.log('reminder failed', e && e.message); }
+}
+
 async function emailsForApply(env, a) {
   const work = a.work.map((w) => WORK_NAMES[w] || w).join(', ');
   const pairs = [['Name', a.name], ['Email', a.email], ['Mobile', a.phone], ['Suburb', a.suburb], ['Work wanted', work], ['Hours a week', a.hours], ['Right to work', a.right_to_work], ['WWCC', a.wwcc], ['Licence and car', a.car], ['Start', a.start], ['Experience', a.experience], ['Received', a.received]];
