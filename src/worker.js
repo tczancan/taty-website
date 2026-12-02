@@ -73,7 +73,7 @@ const OLD_PATHS = {
   '/packing-unpacking': '/homes/', '/organising': '/homes/', '/organising-1': '/homes/', '/new-products-2': '/homes/',
   '/new-page-3-1-1': '/', '/large-image-1': '/', '/corporate-clients': '/offices/',
   '/join-our-team-1': '/careers/', '/join-our-cleaning-team': '/careers/', '/join-our-render-team': '/careers/',
-  '/bookings': '/contact/', '/rendering-enquire': '/contact/', '/gift-vouchers': '/contact/', '/terms-and-conditions': '/contact/',
+  '/bookings': '/contact/', '/rendering-enquire': '/contact/', '/gift-vouchers': '/contact/', '/terms-and-conditions': '/terms/',
 };
 function oldRedirect(url) {
   const p = url.pathname.replace(/\/+$/, '').toLowerCase();
