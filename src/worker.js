@@ -6,7 +6,7 @@ function clean(v, max) {
   return String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 
-async function handleContact(request, env) {
+async function handleContact(request, env, ctx) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
   let form;
   try { form = await request.formData(); } catch { return Response.redirect(new URL('/contact/', request.url), 303); }
@@ -29,12 +29,61 @@ async function handleContact(request, env) {
   }
   const key = 'msg:' + msg.received + ':' + crypto.randomUUID().slice(0, 8);
   await env.MESSAGES.put(key, JSON.stringify(msg));
+  ctx.waitUntil(emailsForContact(env, msg));
   return Response.redirect(new URL('/contact/thanks/', request.url), 303);
 }
 
 
+// ---------- Email (Cloudflare Email Sending) ----------
+const FROM = { email: 'tatiana@taty.com.au', name: 'Taty Premium Services' };
+const SERVICE_NAMES = { homes: 'Home cleaning', offices: 'Office cleaning', medical: 'Medical practice cleaning', schools: 'School and childcare cleaning', other: 'Other' };
+const WORK_NAMES = { 'day-homes': 'Daytime home cleaning', 'evening-commercial': 'Evening commercial cleaning', weekends: 'Weekends' };
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function shell(title, inner) {
+  return `<!doctype html><html><body style="margin:0;background:#EFE6DA;font-family:Arial,sans-serif;color:#5A4F49">
+<div style="max-width:560px;margin:0 auto;padding:32px 20px"><div style="background:#FFFDF9;border-radius:16px;padding:32px">
+<p style="margin:0 0 4px;font-family:Georgia,serif;font-size:28px;color:#5A4F49">taty</p>
+<p style="margin:0 0 24px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#6B605A">premium services</p>
+<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:24px;color:#5A4F49">${esc(title)}</h1>
+${inner}
+</div><p style="margin:16px 0 0;font-size:12px;line-height:1.5;color:#6B605A;text-align:center">Taty Premium Services · ABN 51 616 723 481 · tatiana@taty.com.au · taty.com.au</p></div></body></html>`;
+}
+function rows(pairs) {
+  return '<table style="width:100%;border-collapse:collapse;font-size:15px">' + pairs.filter(([, v]) => v !== '' && v != null).map(([k, v]) =>
+    `<tr><td style="padding:8px 12px 8px 0;color:#6B605A;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:8px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('') + '</table>';
+}
+function alertTo(env) {
+  return String(env.ALERT_TO || 'tatiana@taty.com.au').split(',').map((s) => s.trim()).filter(Boolean);
+}
+async function sendSafe(env, msg) {
+  if (!env.EMAIL) return;
+  try { await env.EMAIL.send(msg); } catch (e) { console.log('email failed', e && e.message); }
+}
+async function emailsForContact(env, m) {
+  const service = SERVICE_NAMES[m.service] || 'Other';
+  const pairs = [['Service', service], ['Name', m.name], ['Email', m.email], ['Suburb', m.suburb], ['Organisation', m.organisation], ['Message', m.message], ['News consent', m.news_consent ? 'Yes' : 'No'], ['Received', m.received]];
+  const text = pairs.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+  await sendSafe(env, { from: FROM, to: alertTo(env), replyTo: { email: m.email, name: m.name }, subject: `New enquiry: ${service} – ${m.name}`,
+    html: shell('New website enquiry', '<p style="margin:0 0 16px;font-size:15px">Reply to this email to answer them directly.</p>' + rows(pairs)), text: 'New website enquiry. Reply to this email to answer them directly.\n\n' + text });
+  const first = m.name.split(' ')[0];
+  const ackText = `Hi ${first},\n\nThank you for contacting Taty Premium Services. We have received your message about ${service.toLowerCase()} and will reply by email within one business day.\n\nKind regards,\nTatiana Cardoso\nFounder, Taty Premium Services\ntaty.com.au`;
+  await sendSafe(env, { from: FROM, to: { email: m.email, name: m.name }, replyTo: FROM, subject: 'Thanks for contacting Taty',
+    html: shell(`Thank you, ${first}.`, `<p style="margin:0 0 14px;font-size:16px;line-height:1.6">We have received your message about ${esc(service.toLowerCase())} and will reply by email within one business day.</p><p style="margin:0 0 14px;font-size:16px;line-height:1.6">If anything is urgent, simply reply to this email.</p><p style="margin:24px 0 0;font-size:16px;line-height:1.6">Kind regards,<br>Tatiana Cardoso<br><span style="color:#6B605A">Founder, Taty Premium Services</span></p>`), text: ackText });
+}
+async function emailsForApply(env, a) {
+  const work = a.work.map((w) => WORK_NAMES[w] || w).join(', ');
+  const pairs = [['Name', a.name], ['Email', a.email], ['Mobile', a.phone], ['Suburb', a.suburb], ['Work wanted', work], ['Hours a week', a.hours], ['Right to work', a.right_to_work], ['WWCC', a.wwcc], ['Licence and car', a.car], ['Start', a.start], ['Experience', a.experience], ['Received', a.received]];
+  const text = pairs.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+  await sendSafe(env, { from: FROM, to: alertTo(env), replyTo: { email: a.email, name: a.name }, subject: `New job application: ${a.name} (${a.suburb})`,
+    html: shell('New job application', '<p style="margin:0 0 16px;font-size:15px">Reply to this email to contact the applicant.</p>' + rows(pairs)), text: 'New job application.\n\n' + text });
+  const first = a.name.split(' ')[0];
+  await sendSafe(env, { from: FROM, to: { email: a.email, name: a.name }, replyTo: FROM, subject: 'Thanks for applying to Taty',
+    html: shell(`Thank you, ${first}.`, `<p style="margin:0 0 14px;font-size:16px;line-height:1.6">We have received your application to work with Taty Premium Services. If your availability matches what we need, we will be in touch by phone or email.</p><p style="margin:24px 0 0;font-size:16px;line-height:1.6">Kind regards,<br>Taty Premium Services</p>`),
+    text: `Hi ${first},\n\nWe have received your application to work with Taty Premium Services. If your availability matches what we need, we will be in touch by phone or email.\n\nKind regards,\nTaty Premium Services\ntaty.com.au` });
+}
+
 const WORK = ['day-homes', 'evening-commercial', 'weekends'];
-async function handleApply(request, env) {
+async function handleApply(request, env, ctx) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
   let form;
   try { form = await request.formData(); } catch { return Response.redirect(new URL('/careers/', request.url), 303); }
@@ -62,6 +111,7 @@ async function handleApply(request, env) {
   const key = 'job:' + app.received + ':' + crypto.randomUUID().slice(0, 8);
   // Applications are kept for 12 months, as the form promises.
   await env.MESSAGES.put(key, JSON.stringify(app), { expirationTtl: 60 * 60 * 24 * 365 });
+  ctx.waitUntil(emailsForApply(env, app));
   return Response.redirect(new URL('/careers/thanks/', request.url), 303);
 }
 
@@ -84,7 +134,7 @@ function oldRedirect(url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === 'www.taty.com.au') {
       url.hostname = 'taty.com.au';
@@ -92,8 +142,8 @@ export default {
     }
     const moved = oldRedirect(url);
     if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
-    let res = url.pathname === '/api/contact' ? await handleContact(request, env)
-      : url.pathname === '/api/apply' ? await handleApply(request, env)
+    let res = url.pathname === '/api/contact' ? await handleContact(request, env, ctx)
+      : url.pathname === '/api/apply' ? await handleApply(request, env, ctx)
       : await env.ASSETS.fetch(request);
     res = new Response(res.body, res);
     res.headers.set('X-Content-Type-Options', 'nosniff');
