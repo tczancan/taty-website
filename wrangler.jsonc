@@ -14,5 +14,9 @@
   "kv_namespaces": [
     { "binding": "MESSAGES", "id": "e8230211be2749edb36a58ed49b83f0e" }
   ],
+  "send_email": [
+    { "name": "EMAIL" }
+  ],
+  "vars": { "ALERT_TO": "tatiana@taty.com.au" },
   "observability": { "enabled": true }
 }
