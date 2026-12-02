@@ -65,9 +65,33 @@ async function handleApply(request, env) {
   return Response.redirect(new URL('/careers/thanks/', request.url), 303);
 }
 
+
+// Old Squarespace addresses, sent to the closest new page (permanent redirects).
+const OLD_PATHS = {
+  '/home': '/', '/cleaning': '/homes/', '/regular-cleaning': '/homes/', '/regular-cleaning-1': '/homes/',
+  '/spring-cleaning': '/homes/', '/spring-cleaning-1': '/homes/', '/moving-inout': '/homes/', '/packunpack-moving': '/homes/',
+  '/packing-unpacking': '/homes/', '/organising': '/homes/', '/organising-1': '/homes/', '/new-products-2': '/homes/',
+  '/new-page-3-1-1': '/', '/large-image-1': '/', '/corporate-clients': '/offices/',
+  '/join-our-team-1': '/careers/', '/join-our-cleaning-team': '/careers/', '/join-our-render-team': '/careers/',
+  '/bookings': '/contact/', '/rendering-enquire': '/contact/', '/gift-vouchers': '/contact/', '/terms-and-conditions': '/contact/',
+};
+function oldRedirect(url) {
+  const p = url.pathname.replace(/\/+$/, '').toLowerCase();
+  if (OLD_PATHS[p]) return OLD_PATHS[p];
+  const top = '/' + p.split('/')[1];
+  if (p.split('/').length > 2 && OLD_PATHS[top]) return OLD_PATHS[top];
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname === 'www.taty.com.au') {
+      url.hostname = 'taty.com.au';
+      return Response.redirect(url.toString(), 301);
+    }
+    const moved = oldRedirect(url);
+    if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
     let res = url.pathname === '/api/contact' ? await handleContact(request, env)
       : url.pathname === '/api/apply' ? await handleApply(request, env)
       : await env.ASSETS.fetch(request);
