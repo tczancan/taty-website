@@ -32,7 +32,8 @@ async function handleContact(request, env, ctx) {
     country: request.cf && request.cf.country || '',
   };
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.email);
-  if (!msg.name || !emailOk || (!msg.message && !Object.keys(msg.details).length)) {
+  const phoneOk = /[0-9]{8,}/.test((msg.details.phone || '').replace(/\D/g, ''));
+  if (!msg.name || !emailOk || !phoneOk) {
     return Response.redirect(new URL('/contact/?error=1&service=' + msg.service, request.url), 303);
   }
   const key = 'msg:' + msg.received + ':' + crypto.randomUUID().slice(0, 8);
