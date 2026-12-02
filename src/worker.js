@@ -1,6 +1,12 @@
 import { EmailMessage } from 'cloudflare:email';
 // Taty Premium Services website: static pages plus the contact form.
 const LIVE_HOSTS = ['taty.com.au', 'www.taty.com.au'];
+const DETAIL_LABELS = {
+  phone: 'Phone', bedrooms: 'Bedrooms', bathrooms: 'Bathrooms', frequency: 'How often', days: 'Preferred days', pets: 'Pets', equipment: 'Own equipment set',
+  practice_type: 'Type of practice', school_type: 'Type of site', rooms: 'Rooms', area: 'Floor area (m²)', desks: 'Desks', amenities: 'Kitchens and bathrooms',
+  children: 'Children', nights: 'Cleans per week', current: 'Current cleaning', holiday: 'Holiday deep clean', start: 'Start',
+};
+const DETAIL_KEYS = Object.keys(DETAIL_LABELS);
 const SERVICES = ['homes', 'offices', 'medical', 'schools', 'other'];
 
 function clean(v, max) {
@@ -20,12 +26,13 @@ async function handleContact(request, env, ctx) {
     suburb: clean(form.get('suburb'), 120),
     organisation: clean(form.get('organisation'), 160),
     message: String(form.get('message') || '').trim().slice(0, 4000),
+    details: Object.fromEntries(DETAIL_KEYS.map((k) => [k, clean(form.get('d_' + k), 120)]).filter(([, v]) => v)),
     news_consent: form.get('news') ? true : false,
     received: new Date().toISOString(),
     country: request.cf && request.cf.country || '',
   };
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.email);
-  if (!msg.name || !emailOk || !msg.message) {
+  if (!msg.name || !emailOk || (!msg.message && !Object.keys(msg.details).length)) {
     return Response.redirect(new URL('/contact/?error=1&service=' + msg.service, request.url), 303);
   }
   const key = 'msg:' + msg.received + ':' + crypto.randomUUID().slice(0, 8);
@@ -62,13 +69,16 @@ async function sendSafe(env, msg) {
 }
 async function emailsForContact(env, m) {
   const service = SERVICE_NAMES[m.service] || 'Other';
-  const pairs = [['Service', service], ['Name', m.name], ['Email', m.email], ['Suburb', m.suburb], ['Organisation', m.organisation], ['Message', m.message], ['News consent', m.news_consent ? 'Yes' : 'No'], ['Received', m.received]];
+  const pairs = [['Service', service], ['Name', m.name], ['Email', m.email], ['Suburb', m.suburb], ['Organisation', m.organisation],
+    ...Object.entries(m.details || {}).map(([k, v]) => [DETAIL_LABELS[k] || k, v]), ['Message', m.message], ['News consent', m.news_consent ? 'Yes' : 'No'], ['Received', m.received]];
   const text = pairs.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
   await sendSafe(env, { from: FROM, to: alertTo(env), replyTo: { email: m.email, name: m.name }, subject: `New enquiry: ${service} – ${m.name}`,
     html: shell('New website enquiry', '<p style="margin:0 0 16px;font-size:15px">Reply to this email to answer them directly.</p>' + rows(pairs)), text: 'New website enquiry. Reply to this email to answer them directly.\n\n' + text });
   const first = m.name.split(' ')[0];
   const R = REPLIES[m.service] || REPLIES.other;
-  const paras = [`Thank you for getting in touch about ${R.topic}.`, ...R.body, 'If anything is urgent, simply reply to this email.'];
+  const hasDetails = Object.keys(m.details || {}).filter((k) => k !== 'phone').length > 0;
+  const body = R.body.filter((p) => !(hasDetails && p.startsWith(R.askStart || '\u0000')));
+  const paras = [`Thank you for getting in touch about ${R.topic}.`, ...(hasDetails ? ['Thank you for the details you have shared. They help us prepare properly.'] : []), ...body, 'If anything is urgent, simply reply to this email.'];
   const ackText = `Hi ${first},\n\n${paras.join('\n\n')}\n\nKind regards,\nTatiana Cardoso\nFounder, Taty Premium Services\ntaty.com.au`;
   const ackHtml = paras.map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6">${esc(p)}</p>`).join('') +
     `<p style="margin:24px 0 0;font-size:16px;line-height:1.6">Kind regards,<br>Tatiana Cardoso<br><span style="color:#6B605A">Founder, Taty Premium Services</span></p>`;
@@ -78,22 +88,22 @@ async function emailsForContact(env, m) {
 
 // Tailored first replies, sent instantly. Facts only; no prices or dates.
 const REPLIES = {
-  homes: { topic: 'home cleaning', subject: 'Your home cleaning enquiry – Taty Premium Services', body: [
+  homes: { askStart: 'So we can prepare', topic: 'home cleaning', subject: 'Your home cleaning enquiry – Taty Premium Services', body: [
     'Our home cleaning is priced by the hour, with the same trusted cleaners each visit and a checklist that never skips the small things.',
     'So we can prepare your quote, could you reply with your suburb, the size of your home (bedrooms and bathrooms) and how often you would like us: weekly, fortnightly or a one-off clean?',
     'For the highest level of hygiene, we can also supply your own mops, cloths and Miele vacuum, kept only at your home and supplied at cost.',
     'We will be in touch within one business day to arrange a time to visit and agree your checklist.'] },
-  medical: { topic: 'cleaning for your practice', subject: 'Your practice cleaning enquiry – Taty Premium Services', body: [
+  medical: { askStart: 'Could you reply', topic: 'cleaning for your practice', subject: 'Your practice cleaning enquiry – Taty Premium Services', body: [
     'We clean medical practices in the evening, after your last patient leaves, following a documented infection-control process. After every clean you receive a time-stamped report with photos and a signed checklist, ready for your accreditation file.',
     'The next step is a free walkthrough of your practice. Afterwards we write your cleaning schedule and give you a fixed monthly price for the agreed scope.',
     'Could you reply with your practice suburb, roughly how many consulting and treatment rooms you have, and a couple of times that suit for a short walkthrough?',
     'We will be in touch within one business day.'] },
-  schools: { topic: 'cleaning for your school or centre', subject: 'Your school and childcare cleaning enquiry – Taty Premium Services', body: [
+  schools: { askStart: 'Could you reply', topic: 'cleaning for your school or centre', subject: 'Your school and childcare cleaning enquiry – Taty Premium Services', body: [
     'We clean schools, preschools and childcare centres after hours, when children and staff have gone home. Every cleaner on site holds a Working With Children Check, and every visit is recorded, with reports available on request.',
     'The next step is a free walkthrough, after which we give you a fixed monthly price for an agreed scope.',
     'Could you reply with your suburb, roughly how many rooms you have, and a couple of times that suit for a short walkthrough?',
     'We will be in touch within one business day.'] },
-  offices: { topic: 'office cleaning', subject: 'Your office cleaning enquiry – Taty Premium Services', body: [
+  offices: { askStart: 'Could you reply', topic: 'office cleaning', subject: 'Your office cleaning enquiry – Taty Premium Services', body: [
     'We clean offices after hours with the same vetted team each visit, at a fixed monthly price for an agreed scope. Every visit is recorded, with reports available on request.',
     'Could you reply with your suburb, the approximate size of your office (floor area or number of desks and rooms) and a couple of times that suit for a free walkthrough?',
     'We will be in touch within one business day.'] },
@@ -129,7 +139,7 @@ async function sendReminder(env, m, service) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const uid = `${crypto.randomUUID()}@taty.com.au`;
     const title = `Follow up: ${m.name} – ${service}`;
-    const desc = `Website enquiry received ${m.received}.\nAn automatic reply has already been sent.\n\nName: ${m.name}\nEmail: ${m.email}\nSuburb: ${m.suburb}${m.organisation ? `\nOrganisation: ${m.organisation}` : ''}\n\nMessage:\n${m.message}`;
+    const desc = `Website enquiry received ${m.received}.\nAn automatic reply has already been sent.\n\nName: ${m.name}\nEmail: ${m.email}\nSuburb: ${m.suburb}${m.organisation ? `\nOrganisation: ${m.organisation}` : ''}${Object.entries(m.details || {}).map(([k, v]) => `\n${DETAIL_LABELS[k] || k}: ${v}`).join('')}\n\nMessage:\n${m.message}`;
     const ics = ['BEGIN:VCALENDAR', 'PRODID:-//Taty Premium Services//Website//EN', 'VERSION:2.0', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
       'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Australia/Sydney:${date}T090000`, `DTEND;TZID=Australia/Sydney:${date}T091500`,
       fold(`SUMMARY:${icsText(title)}`), fold(`DESCRIPTION:${icsText(desc)}`),
