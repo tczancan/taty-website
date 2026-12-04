@@ -18,5 +18,6 @@
     { "name": "EMAIL" }
   ],
   "vars": { "ALERT_TO": "tatiana@taty.com.au" },
+  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }

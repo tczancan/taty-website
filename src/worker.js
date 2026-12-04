@@ -127,7 +127,7 @@ function followUpDate(now) {
   while (weekend(day)) day = new Date(day.getTime() + 86400000);
   return day.toISOString().slice(0, 10).replace(/-/g, '');
 }
-const icsText = (t) => String(t ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsText = (t) => String(t ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function fold(line) {
   const out = []; let cur = '';
   for (const ch of line) { if (new TextEncoder().encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; }
@@ -220,7 +220,58 @@ function oldRedirect(url) {
   return null;
 }
 
+// ---------- Calendar to-dos from the daily email check ----------
+// The daily check writes KV keys "todo:<id>" holding
+// { title, notes, date: "YYYY-MM-DD", time: "HH:MM" (Sydney), minutes?: 15, reminders?: [minutes before, ...] }.
+// Every 15 minutes this sends each one to Tatiana as a calendar invite, then moves it to "todosent:<id>".
+async function sendTodo(env, id, t) {
+  const date = String(t.date || '').replace(/-/g, '');
+  const [hh, mm] = String(t.time || '09:00').split(':').map((x) => x.padStart(2, '0'));
+  if (!/^\d{8}$/.test(date) || !/^\d\d$/.test(hh) || !/^\d\d$/.test(mm)) throw new Error('bad date/time');
+  const mins = Math.min(Math.max(+t.minutes || 15, 5), 240);
+  const end = new Date(Date.UTC(2000, 0, 1, +hh, +mm + mins));
+  const endT = `${String(end.getUTCHours()).padStart(2, '0')}${String(end.getUTCMinutes()).padStart(2, '0')}00`;
+  const reminders = (Array.isArray(t.reminders) && t.reminders.length ? t.reminders : [30, 0]).slice(0, 4).map((r) => Math.max(0, Math.round(+r) || 0));
+  const title = clean(t.title, 150) || 'Taty to-do';
+  const notes = String(t.notes || '').replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 4000);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const ics = ['BEGIN:VCALENDAR', 'PRODID:-//Taty Premium Services//Daily check//EN', 'VERSION:2.0', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
+    'BEGIN:VEVENT', `UID:${id}@taty.com.au`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Australia/Sydney:${date}T${hh}${mm}00`, `DTEND;TZID=Australia/Sydney:${date}T${endT}`,
+    fold(`SUMMARY:${icsText(title)}`), fold(`DESCRIPTION:${icsText(notes)}`),
+    'ORGANIZER;CN=Taty assistant:mailto:website@taty.com.au', `ATTENDEE;CN=Tatiana Cardoso;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=FALSE:mailto:${REMIND_TO}`,
+    'STATUS:CONFIRMED', 'SEQUENCE:0',
+    ...reminders.flatMap((r) => ['BEGIN:VALARM', 'ACTION:DISPLAY', fold(`DESCRIPTION:${icsText(title)}`), `TRIGGER:-PT${r}M`, 'END:VALARM']),
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const b = 'taty-' + crypto.randomUUID();
+  const subj = ('To-do: ' + title).replace(/[^\x20-\x7E]/g, '-');
+  const mime = [`From: Taty assistant <tatiana@taty.com.au>`, `To: ${REMIND_TO}`, `Subject: ${subj}`, `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@taty.com.au>`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${b}"`, '',
+    `--${b}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: 8bit', '', notes || title, '',
+    `--${b}`, 'Content-Type: text/calendar; charset=UTF-8; method=REQUEST', 'Content-Transfer-Encoding: 8bit', '', ics, '', `--${b}--`, ''].join('\r\n');
+  await env.EMAIL.send(new EmailMessage('tatiana@taty.com.au', REMIND_TO, mime));
+}
+async function runTodos(env) {
+  if (!env.MESSAGES || !env.EMAIL) return;
+  const list = await env.MESSAGES.list({ prefix: 'todo:', limit: 50 });
+  for (const k of list.keys) {
+    const id = k.name.slice(5);
+    try {
+      const t = JSON.parse(await env.MESSAGES.get(k.name) || '{}');
+      await sendTodo(env, id, t);
+      await env.MESSAGES.put('todosent:' + id, JSON.stringify({ ...t, sent: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 60 });
+      await env.MESSAGES.delete(k.name);
+    } catch (e) {
+      console.log('todo failed', k.name, e && e.message);
+      await env.MESSAGES.put('todofailed:' + id, JSON.stringify({ key: k.name, error: String(e && e.message), at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 30 });
+      await env.MESSAGES.delete(k.name);
+    }
+  }
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runTodos(env));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === 'www.taty.com.au') {
