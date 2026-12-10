@@ -13,6 +13,46 @@ function clean(v, max) {
   return String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 
+// ---------- Spam protection ----------
+// Cloudflare Turnstile: the form carries a token; we check it with Cloudflare.
+// If the secret is not set (e.g. local dev), the check is skipped.
+async function turnstileOk(request, env, form) {
+  if (!env.TURNSTILE_SECRET) return true;
+  const token = clean(form.get('cf-turnstile-response'), 2048);
+  if (!token) return false;
+  try {
+    const body = new FormData();
+    body.append('secret', env.TURNSTILE_SECRET);
+    body.append('response', token);
+    const ip = request.headers.get('CF-Connecting-IP');
+    if (ip) body.append('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const j = await r.json();
+    return !!j.success;
+  } catch (e) {
+    console.log('turnstile check failed', e && e.message);
+    return true; // Never lose a real enquiry because the check itself is down.
+  }
+}
+// Questions each service shows. The browser only sends the chosen service's
+// questions, so answers for other services mean a bot filled in every field.
+const SERVICE_DETAILS = {
+  homes: ['phone', 'bedrooms', 'bathrooms', 'frequency', 'days', 'pets', 'equipment'],
+  medical: ['phone', 'practice_type', 'rooms', 'area', 'nights', 'current', 'start'],
+  schools: ['phone', 'school_type', 'rooms', 'children', 'nights', 'holiday', 'start'],
+  offices: ['phone', 'area', 'desks', 'amenities', 'nights', 'start'],
+};
+function looksLikeBot(msg) {
+  const allowed = SERVICE_DETAILS[msg.service];
+  if (!allowed) return false;
+  return Object.keys(msg.details).some((k) => !allowed.includes(k));
+}
+// Spam is kept for 30 days (no emails sent) so a false positive can still be found.
+async function keepSpam(env, prefix, record, reason) {
+  const key = 'spam:' + prefix + ':' + record.received + ':' + crypto.randomUUID().slice(0, 8);
+  await env.MESSAGES.put(key, JSON.stringify({ ...record, spam_reason: reason }), { expirationTtl: 60 * 60 * 24 * 30 });
+}
+
 async function handleContact(request, env, ctx) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
   let form;
@@ -35,6 +75,14 @@ async function handleContact(request, env, ctx) {
   const phoneOk = /[0-9]{8,}/.test((msg.details.phone || '').replace(/\D/g, ''));
   if (!msg.name || !emailOk || !phoneOk) {
     return Response.redirect(new URL('/contact/?error=1&service=' + msg.service, request.url), 303);
+  }
+  if (looksLikeBot(msg)) {
+    await keepSpam(env, 'msg', msg, 'answers for other services');
+    return Response.redirect(new URL('/contact/thanks/', request.url), 303);
+  }
+  if (!(await turnstileOk(request, env, form))) {
+    await keepSpam(env, 'msg', msg, 'failed security check');
+    return Response.redirect(new URL('/contact/?error=verify&service=' + msg.service, request.url), 303);
   }
   const key = 'msg:' + msg.received + ':' + crypto.randomUUID().slice(0, 8);
   await env.MESSAGES.put(key, JSON.stringify(msg));
@@ -194,6 +242,10 @@ async function handleApply(request, env, ctx) {
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(app.email);
   if (!app.name || !emailOk || !app.phone || !app.suburb || !app.hours || !app.right_to_work || !app.consent) {
     return Response.redirect(new URL('/careers/?error=1', request.url), 303);
+  }
+  if (!(await turnstileOk(request, env, form))) {
+    await keepSpam(env, 'job', app, 'failed security check');
+    return Response.redirect(new URL('/careers/?error=verify', request.url), 303);
   }
   const key = 'job:' + app.received + ':' + crypto.randomUUID().slice(0, 8);
   // Applications are kept for 12 months, as the form promises.

@@ -32,6 +32,7 @@ fieldset[hidden]{display:none!important}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JS9N5TETF3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JS9N5TETF3');</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Taty Premium Services", "url": "https://taty.com.au/", "email": "tatiana@taty.com.au", "image": "https://taty.com.au/assets/og.jpg", "foundingDate": "2010", "sameAs": ["https://www.instagram.com/tatycleaning/"], "areaServed": ["Hills District", "Parramatta", "Sydney"], "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "4"}}</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header class="top" style="border-bottom: 1px solid #E6DDD1; background: #FFFDF9">
@@ -51,6 +52,7 @@ fieldset[hidden]{display:none!important}
 <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#6B605A">Anything else we should know? (optional)<textarea name="message" rows="4" placeholder="Timing, access, special requests or questions."></textarea></label>
 <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
 <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #6B605A"><input type="checkbox" name="news" value="yes" style="width:18px;height:18px;margin-top:2px;flex-shrink:0">Send me occasional news from Taty. You can unsubscribe at any time.</label>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGp2-Me39-K4IO8O" data-theme="light" data-size="flexible"></div>
 <p class="form-error" id="form-error" hidden>Please add your name, a valid email and a phone number, then send again.</p>
 <div><button type="submit" style="background: #5A4F49; color: #FFFDF9; border: 0; border-radius: 999px; padding: 16px 32px; font-size: 16px">Send message</button></div>
 <p style="margin:0;font-size:12px;color:#6B605A">We use your details only to reply to your enquiry.</p>
@@ -63,7 +65,7 @@ fieldset[hidden]{display:none!important}
 <footer style="background: #FFFDF9; color: #5A4F49; border-top: 1px solid #E6DDD1"><div style="max-width: 1160px; margin: 0 auto; padding: 40px 24px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center">
 <img src="/assets/logo.png" alt="taty premium services" style="width: 110px; height: 70px; object-fit: contain">
 <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #6B605A">tatiana@taty.com.au · <a href="https://www.instagram.com/tatycleaning/" target="_blank" rel="noopener">Instagram @tatycleaning</a> · <a href="/careers/">Work with us</a> · <a href="/terms/">Terms</a><br>Hills District, Parramatta and surrounds · ABN 51 616 723 481</p>
-</div></footer><script>const p=new URLSearchParams(location.search).get('service');if(p){const r=document.querySelector('input[name=service][value="'+p+'"]');if(r)r.checked=true;}function sv(){const c=document.querySelector('input[name=service]:checked');document.querySelectorAll('fieldset.svc').forEach(f=>{const on=c&&f.dataset.svc===c.value;f.hidden=!on;f.disabled=!on;});}document.querySelectorAll('input[name=service]').forEach(r=>r.addEventListener('change',sv));sv();if(new URLSearchParams(location.search).get('error')){const e=document.getElementById('form-error');if(e)e.hidden=false;}</script>
+</div></footer><script>const p=new URLSearchParams(location.search).get('service');if(p){const r=document.querySelector('input[name=service][value="'+p+'"]');if(r)r.checked=true;}function sv(){const c=document.querySelector('input[name=service]:checked');document.querySelectorAll('fieldset.svc').forEach(f=>{const on=c&&f.dataset.svc===c.value;f.hidden=!on;f.disabled=!on;});}document.querySelectorAll('input[name=service]').forEach(r=>r.addEventListener('change',sv));sv();if(new URLSearchParams(location.search).get('error')){const e=document.getElementById('form-error');if(e)e.hidden=false;}if(new URLSearchParams(location.search).get('error')==='verify'){const e=document.getElementById('form-error');if(e)e.textContent='Sorry, we could not confirm the security check. Please tick the box above Send and send again.';}</script>
 
 </body>
 </html>
