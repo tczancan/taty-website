@@ -138,7 +138,7 @@ async function emailsForContact(env, m) {
 // Tailored first replies, sent instantly. Facts only; no prices or dates.
 const REPLIES = {
   homes: { askStart: 'So we can prepare', topic: 'home cleaning', subject: 'Your home cleaning enquiry – Taty Premium Services', body: [
-    'Our home cleaning is priced by the hour, with the same trusted cleaners each visit and a checklist that never skips the small things.',
+    'Our home cleaning is priced by the hour, by fully trained cleaners who follow a checklist that never skips the small things.',
     'So we can prepare your quote, could you reply with your suburb, the size of your home (bedrooms and bathrooms) and how often you would like us: weekly, fortnightly or a one-off clean?',
     'For the highest level of hygiene, we can also supply your own mops, cloths and Miele vacuum, kept only at your home and supplied at cost.',
     'We will be in touch within one business day to arrange a time to visit and agree your checklist.'] },
@@ -153,7 +153,7 @@ const REPLIES = {
     'Could you reply with your suburb, roughly how many rooms you have, and a couple of times that suit for a short walkthrough?',
     'We will be in touch within one business day.'] },
   offices: { askStart: 'Could you reply', topic: 'office cleaning', subject: 'Your office cleaning enquiry – Taty Premium Services', body: [
-    'We clean offices after hours with the same vetted team each visit, at a fixed monthly price for an agreed scope. Every visit is recorded, with reports available on request.',
+    'We clean offices after hours by vetted, fully trained cleaners who follow your written scope, at a fixed monthly price for an agreed scope. Every visit is recorded, with reports available on request.',
     'Could you reply with your suburb, the approximate size of your office (floor area or number of desks and rooms) and a couple of times that suit for a free walkthrough?',
     'We will be in touch within one business day.'] },
   other: { topic: 'Taty Premium Services', subject: 'Thanks for contacting Taty Premium Services', body: [
