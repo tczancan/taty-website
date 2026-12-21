@@ -1,4 +1,5 @@
 import { EmailMessage } from 'cloudflare:email';
+import { isStaffHost, handleStaff } from './staff.js';
 // Taty Premium Services website: static pages plus the contact form.
 const LIVE_HOSTS = ['taty.com.au', 'www.taty.com.au'];
 const DETAIL_LABELS = {
@@ -326,6 +327,8 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Staff app: only on the staff host, behind Cloudflare Access (see src/staff.js).
+    if (isStaffHost(env, url)) return handleStaff(request, env);
     if (url.hostname === 'www.taty.com.au') {
       url.hostname = 'taty.com.au';
       return Response.redirect(url.toString(), 301);

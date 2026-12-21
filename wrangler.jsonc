@@ -17,7 +17,13 @@
   "send_email": [
     { "name": "EMAIL" }
   ],
-  "vars": { "ALERT_TO": "tatiana@taty.com.au" },
+  "vars": {
+    "ALERT_TO": "tatiana@taty.com.au",
+    // Staff app (src/staff.js), behind the Access application "Taty Staff". Switched off if either Access value is empty.
+    "STAFF_HOST": "staff.taty.com.au",
+    "ACCESS_TEAM_DOMAIN": "taty-premium.cloudflareaccess.com",
+    "ACCESS_AUD": "237e3f0f5216dac4a8781ba058e3c8b8b9e4f1d3b6e60584c904dda2f25fbaab"
+  },
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }

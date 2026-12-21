@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5A4F49">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taty Staff">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Taty Staff</title>
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/png" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&amp;family=Jost:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{--white:#FFFDF9;--linen:#EFE6DA;--cream:#F7F1E9;--sand:#D9C8B1;--taupe:#A08A70;--ink:#5A4F49;--soft:#6B605A;--line:#E6DDD1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--white);color:var(--ink);font-family:'Jost',Arial,sans-serif;-webkit-font-smoothing:antialiased;font-size:16px}
+h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif;font-weight:400;margin:0}
+a{color:var(--ink)}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+.top{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:40px;display:block}
+.who{font-size:13px;color:var(--soft);text-align:right}
+main{max-width:720px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.view h1{font-size:28px;margin:6px 0 4px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+.card.panel{background:var(--cream)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.name{font-weight:500;font-size:17px}
+.meta{color:var(--soft);font-size:14px;margin-top:2px}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;letter-spacing:.3px;background:var(--linen);white-space:nowrap}
+.pill.new{background:var(--ink);color:var(--white)}
+.pill.won{background:#E4EBDD}
+.pill.lost{background:#EEE;color:#777}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:12px 0 0}
+.kv dt{color:var(--soft)}.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);background:var(--white);border-radius:999px;padding:9px 16px;font-size:14px;text-decoration:none;cursor:pointer;min-height:40px}
+.btn.primary{background:var(--ink);color:var(--white)}
+.btn:disabled{opacity:.5}
+select,textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+details>summary{cursor:pointer;list-style:none;color:var(--soft);font-size:14px;margin-top:10px}
+details>summary::-webkit-details-marker{display:none}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.empty{color:var(--soft);text-align:center;padding:28px 10px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.links a{display:block;background:var(--linen);border-radius:14px;padding:14px;text-decoration:none;font-size:15px}
+.links a b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:18px;margin-bottom:2px}
+.stars{color:var(--taupe);letter-spacing:2px}
+.standards li{margin:0 0 8px;line-height:1.45}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--white);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;padding:6px 2px;font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+nav.tabs button[aria-current=page]{color:var(--ink);font-weight:500}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--ink);color:var(--white);border-radius:999px;font-size:10px;min-width:16px;padding:1px 4px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--white);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.loading{color:var(--soft);padding:24px 0;text-align:center}
+.updated{font-size:12px;color:var(--soft);margin:-8px 0 14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="/assets/logo.png" alt="taty premium services">
+  <div class="who"><div id="who-name">&nbsp;</div><div id="who-role"></div></div>
+</header>
+<main>
+  <section class="view" id="view-today" hidden>
+    <h1 id="greet">Today</h1>
+    <p class="sub" id="today-date"></p>
+    <div class="links">
+      <a href="https://app.connecteam.com/" target="_blank" rel="noopener"><b>Connecteam</b>Clock in, checklists, photos and reports</a>
+    </div>
+    <h2 class="serif" style="font-size:20px;margin:0 0 10px">Notices</h2>
+    <div id="notices"></div>
+    <div class="card panel" id="notice-form" hidden>
+      <label for="notice-text" class="meta">Post a notice for the whole team</label>
+      <textarea id="notice-text" maxlength="600" placeholder="e.g. New TGA-listed disinfectant in all medical kits from Monday"></textarea>
+      <div class="actions"><button class="btn primary" id="notice-post">Post notice</button></div>
+    </div>
+    <h2 class="serif" style="font-size:20px;margin:18px 0 10px">Our standard, every clean</h2>
+    <div class="card panel"><ul class="standards" style="margin:0;padding-left:18px">
+      <li>Check in on Connecteam when you arrive and when you leave.</li>
+      <li>Follow the site checklist in order. Never skip the small things.</li>
+      <li>Colour-coded cloths and mops by area. Never move a cloth between areas.</li>
+      <li>Medical sites: hospital-grade, TGA-listed disinfectant on every touch point.</li>
+      <li>Take the before and after photos the checklist asks for.</li>
+      <li>Report any hazard or damage in Connecteam straight away.</li>
+    </ul></div>
+  </section>
+
+  <section class="view" id="view-enquiries" hidden>
+    <h1>Enquiries</h1>
+    <p class="sub">From the website contact form. Update the status after each call so everyone knows where it stands.</p>
+    <div class="filters" id="enq-filters"></div>
+    <div id="enquiries"></div>
+  </section>
+
+  <section class="view" id="view-followups" hidden>
+    <h1>Follow-ups</h1>
+    <p class="updated" id="feed-updated"></p>
+    <div id="followups"></div>
+    <h2 class="serif" style="font-size:20px;margin:18px 0 10px">Latest Google reviews</h2>
+    <div id="reviews"></div>
+  </section>
+
+  <section class="view" id="view-team" hidden>
+    <h1>Applicants</h1>
+    <p class="sub">Job applications from the website. Check right to work and Working With Children Check before any trial shift.</p>
+    <div id="applications"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-view="today"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>Today</button>
+  <button data-view="enquiries" data-office hidden><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>Enquiries<span class="badge" id="badge-new" hidden></span></button>
+  <button data-view="followups" data-office hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Follow-ups</button>
+  <button data-view="team" data-office hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M16 11a3 3 0 1 0 0-6M18 19c0-2-1-3.5-2.5-4.3"/></svg>Applicants</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const SERVICE = { homes: 'Homes', medical: 'Medical', schools: 'Schools', offices: 'Offices', other: 'Other' };
+  const STATUS = { new: 'New', contacted: 'Contacted', walkthrough: 'Walkthrough booked', quoted: 'Quoted', won: 'Won', lost: 'Lost' };
+  const LABEL = { phone: 'Phone', bedrooms: 'Bedrooms', bathrooms: 'Bathrooms', frequency: 'How often', days: 'Preferred days', pets: 'Pets', equipment: 'Own equipment set',
+    practice_type: 'Practice type', school_type: 'Site type', rooms: 'Rooms', area: 'Floor area (m²)', desks: 'Desks', amenities: 'Kitchens and bathrooms',
+    children: 'Children', nights: 'Cleans per week', current: 'Current cleaning', holiday: 'Holiday deep clean', start: 'Start' };
+  const WORK = { 'day-homes': 'Daytime homes', 'evening-commercial': 'Evening commercial', weekends: 'Weekends' };
+  const HOURS = { 'under-15': 'Under 15 a week', '15-30': '15–30 a week', '30-plus': '30+ a week' };
+  const state = { me: null, enquiries: [], filter: 'open' };
+
+  function el(tag, attrs = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : String(k));
+    return n;
+  }
+  const safeHref = (u) => /^https:\/\//.test(String(u || '')) ? u : null;
+  const fmt = (iso, opts) => iso ? new Date(iso).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', ...opts }) : '';
+  const when = (iso) => fmt(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const ago = (iso) => { const d = (Date.now() - new Date(iso)) / 86400000; return d < 1 ? 'today' : d < 2 ? 'yesterday' : Math.floor(d) + ' days ago'; };
+  function toast(t) { const n = $('#toast'); n.textContent = t; n.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove('show'), 2200); }
+  async function api(path, body) {
+    const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : { credentials: 'same-origin' });
+    if (r.status === 401 || r.status === 403 && !r.headers.get('Content-Type')?.includes('json')) { location.reload(); throw new Error('signed out'); }
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong');
+    return r.json();
+  }
+  function kv(pairs) {
+    return el('dl', { class: 'kv' }, pairs.filter(([, v]) => v).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
+  }
+
+  // ---------- Today ----------
+  async function loadNotices() {
+    const box = $('#notices'); box.replaceChildren(el('p', { class: 'loading' }, 'Loading…'));
+    try {
+      const list = await api('/api/notices');
+      box.replaceChildren(...(list.length ? list.map((n) => el('div', { class: 'card' },
+        el('div', {}, n.text), el('div', { class: 'row' }, el('div', { class: 'meta' }, `${n.by} · ${when(n.at)}`),
+          state.me.role === 'office' ? el('button', { class: 'chip', onclick: async () => { await api('/api/notices', { remove: n.id }); loadNotices(); } }, 'Remove') : null)))
+        : [el('p', { class: 'empty' }, 'No notices right now.')]));
+    } catch (e) { box.replaceChildren(el('p', { class: 'empty' }, e.message)); }
+  }
+
+  // ---------- Enquiries ----------
+  const FILTERS = { open: 'Open', new: 'New', won: 'Won', lost: 'Lost', all: 'All' };
+  function renderFilters() {
+    $('#enq-filters').replaceChildren(...Object.entries(FILTERS).map(([k, v]) => el('button', { class: 'chip', 'aria-pressed': String(state.filter === k), onclick: () => { state.filter = k; renderFilters(); renderEnquiries(); } }, v)));
+  }
+  function renderEnquiries() {
+    const list = state.enquiries.filter((q) => state.filter === 'all' ? true : state.filter === 'open' ? !['won', 'lost'].includes(q.status) : q.status === state.filter);
+    const newCount = state.enquiries.filter((q) => q.status === 'new').length;
+    const b = $('#badge-new'); b.hidden = !newCount; b.textContent = newCount;
+    $('#enquiries').replaceChildren(...(list.length ? list.map(enquiryCard) : [el('p', { class: 'empty' }, 'Nothing here.')]));
+  }
+  function enquiryCard(q) {
+    const sel = el('select', { 'aria-label': 'Status' }, Object.entries(STATUS).map(([k, v]) => el('option', { value: k, selected: q.status === k }, v)));
+    const note = el('textarea', { maxlength: '1000', placeholder: 'Note, e.g. called, walkthrough Tue 4pm' }); note.value = q.note || '';
+    const save = el('button', { class: 'btn primary', onclick: async () => {
+      save.disabled = true;
+      try { const st = await api('/api/enquiries/status', { key: q.key, status: sel.value, note: note.value }); Object.assign(q, { status: st.status, note: st.note, updatedBy: st.by, updatedAt: st.at }); toast('Saved'); renderEnquiries(); }
+      catch (e) { toast(e.message); save.disabled = false; }
+    } }, 'Save');
+    const phone = (q.phone || '').replace(/[^\d+]/g, '');
+    return el('div', { class: 'card' },
+      el('div', { class: 'row' }, el('div', {}, el('div', { class: 'name' }, q.name || 'No name'), el('div', { class: 'meta' }, [SERVICE[q.service] || q.service, q.organisation, q.suburb].filter(Boolean).join(' · '))),
+        el('span', { class: 'pill ' + q.status }, STATUS[q.status])),
+      el('div', { class: 'meta' }, `Received ${when(q.received)} (${ago(q.received)})`),
+      q.updatedBy ? el('div', { class: 'meta' }, `Updated by ${q.updatedBy}, ${when(q.updatedAt)}${q.note ? ': ' + q.note : ''}`) : null,
+      el('div', { class: 'actions' },
+        phone ? el('a', { class: 'btn', href: 'tel:' + phone }, 'Call') : null,
+        phone ? el('a', { class: 'btn', href: 'sms:' + phone }, 'Text') : null,
+        q.email ? el('a', { class: 'btn', href: 'mailto:' + encodeURIComponent(q.email) }, 'Email') : null),
+      el('details', {}, el('summary', {}, 'Details and update'),
+        kv([['Email', q.email], ['Phone', q.phone], ...Object.entries(q.details || {}).filter(([k]) => k !== 'phone').map(([k, v]) => [LABEL[k] || k, v]), ['Message', q.message]]),
+        el('div', { style: 'display:grid;gap:8px;margin-top:12px' }, sel, note, el('div', {}, save))));
+  }
+  async function loadEnquiries() {
+    $('#enquiries').replaceChildren(el('p', { class: 'loading' }, 'Loading…'));
+    try { state.enquiries = await api('/api/enquiries'); renderFilters(); renderEnquiries(); }
+    catch (e) { $('#enquiries').replaceChildren(el('p', { class: 'empty' }, e.message)); }
+  }
+
+  // ---------- Follow-ups and reviews (refreshed daily) ----------
+  async function loadFeed() {
+    $('#followups').replaceChildren(el('p', { class: 'loading' }, 'Loading…'));
+    try {
+      const f = await api('/api/feed');
+      $('#feed-updated').textContent = f.updated ? 'Updated ' + when(f.updated) : 'Not refreshed yet';
+      const fu = f.followups || [];
+      $('#followups').replaceChildren(...(fu.length ? fu.map((x) => el('div', { class: 'card' },
+        el('div', { class: 'name' }, x.title), el('div', { class: 'meta' }, when(x.start)), x.notes ? el('details', {}, el('summary', {}, 'Details'), el('p', { style: 'white-space:pre-wrap;font-size:14px' }, x.notes)) : null))
+        : [el('p', { class: 'empty' }, 'No follow-ups in the next 7 days.')]));
+      const rv = f.reviews || [];
+      $('#reviews').replaceChildren(...(rv.length ? rv.map((r) => el('div', { class: 'card' },
+        el('div', { class: 'row' }, el('div', { class: 'name' }, r.author || 'Google reviewer'), el('span', { class: 'stars', 'aria-label': `${r.rating} stars` }, '★'.repeat(Math.max(0, Math.min(5, +r.rating || 0))))),
+        el('div', { class: 'meta' }, fmt(r.date, { day: 'numeric', month: 'short', year: 'numeric' }) + (r.replied ? ' · replied' : ' · not replied yet')),
+        r.text ? el('p', { style: 'margin:8px 0 0;font-size:15px;line-height:1.5' }, r.text) : null,
+        safeHref(r.url) ? el('div', { class: 'actions' }, el('a', { class: 'btn', href: safeHref(r.url), target: '_blank', rel: 'noopener' }, 'Open on Google')) : null))
+        : [el('p', { class: 'empty' }, 'No reviews to show.')]));
+    } catch (e) { $('#followups').replaceChildren(el('p', { class: 'empty' }, e.message)); }
+  }
+
+  // ---------- Applicants ----------
+  async function loadApplications() {
+    const box = $('#applications'); box.replaceChildren(el('p', { class: 'loading' }, 'Loading…'));
+    try {
+      const list = await api('/api/applications');
+      box.replaceChildren(...(list.length ? list.map((a) => {
+        const phone = (a.phone || '').replace(/[^\d+]/g, '');
+        return el('div', { class: 'card' },
+          el('div', { class: 'row' }, el('div', {}, el('div', { class: 'name' }, a.name), el('div', { class: 'meta' }, [a.suburb, (a.work || []).map((w) => WORK[w] || w).join(', ')].filter(Boolean).join(' · '))),
+            el('span', { class: 'pill' + (a.right_to_work === 'yes' ? '' : ' lost') }, a.right_to_work === 'yes' ? 'Right to work' : 'No right to work')),
+          el('div', { class: 'meta' }, `Applied ${when(a.received)} (${ago(a.received)})`),
+          el('div', { class: 'actions' }, phone ? el('a', { class: 'btn', href: 'tel:' + phone }, 'Call') : null, a.email ? el('a', { class: 'btn', href: 'mailto:' + encodeURIComponent(a.email) }, 'Email') : null),
+          el('details', {}, el('summary', {}, 'Details'), kv([['Hours', HOURS[a.hours] || a.hours], ['WWCC', { yes: 'Has one', willing: 'Willing to get one', no: 'No' }[a.wwcc]], ['Licence and car', a.car === 'yes' ? 'Yes' : a.car === 'no' ? 'No' : ''], ['Start', a.start], ['Experience', a.experience], ['Email', a.email], ['Mobile', a.phone]])));
+      }) : [el('p', { class: 'empty' }, 'No applications.')]));
+    } catch (e) { box.replaceChildren(el('p', { class: 'empty' }, e.message)); }
+  }
+
+  // ---------- Navigation ----------
+  const LOADERS = { today: loadNotices, enquiries: loadEnquiries, followups: loadFeed, team: loadApplications };
+  function show(view) {
+    if (!LOADERS[view] || (view !== 'today' && state.me.role !== 'office')) view = 'today';
+    document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== 'view-' + view; });
+    document.querySelectorAll('#tabs button').forEach((b) => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
+    window.scrollTo(0, 0);
+    LOADERS[view]();
+  }
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
+  $('#notice-post').addEventListener('click', async () => {
+    const t = $('#notice-text'); if (!t.value.trim()) return;
+    try { await api('/api/notices', { text: t.value }); t.value = ''; toast('Posted'); loadNotices(); } catch (e) { toast(e.message); }
+  });
+  window.addEventListener('hashchange', () => { if (state.me) show(location.hash.slice(1)); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.me) show((location.hash || '#today').slice(1)); });
+
+  (async () => {
+    try { state.me = await api('/api/me'); } catch (e) { $('#greet').textContent = 'Could not load'; return; }
+    const first = state.me.name.split(' ')[0];
+    $('#who-name').textContent = state.me.name;
+    $('#who-role').textContent = state.me.role === 'office' ? 'Office' : 'Team';
+    const h = +new Date().toLocaleString('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', hour12: false });
+    $('#greet').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${first}`;
+    $('#today-date').textContent = fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' });
+    if (state.me.role !== 'office') $('#tabs').hidden = true;
+    if (state.me.role === 'office') { document.querySelectorAll('[data-office]').forEach((n) => { n.hidden = false; }); $('#notice-form').hidden = false; api('/api/enquiries').then((l) => { state.enquiries = l; renderEnquiries(); }).catch(() => {}); }
+    show((location.hash || '#today').slice(1));
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  })();
+})();
+</script>
+</body>
+</html>
