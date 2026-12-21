@@ -17,7 +17,13 @@
   "send_email": [
     { "name": "EMAIL" }
   ],
-  "vars": { "ALERT_TO": "tatiana@taty.com.au" },
+  "vars": {
+    "ALERT_TO": "tatiana@taty.com.au",
+    // Staff app (src/staff.js). Stays switched off until ACCESS_TEAM_DOMAIN and ACCESS_AUD are filled in.
+    "STAFF_HOST": "staff.taty.com.au",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }
